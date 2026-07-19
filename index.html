@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <!-- Primary Meta Tags -->
+  <title>FIFA World Cup 2026 - AI Stadium Operations & Fan Companion</title>
+  <meta name="title" content="FIFA World Cup 2026 - AI Stadium Operations & Fan Companion">
+  <meta name="description" content="Intelligent operations co-pilot and companion platform for MetLife Stadium, powered by Gemini 2.5 Flash. Real-time crowd forecasting, tactical dispatches, and multilingual assistance.">
+  <meta name="theme-color" content="#0f172a">
+
+  <!-- Open Graph / Facebook -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://fifa-stadium-ops.vercel.app">
+  <meta property="og:title" content="FIFA World Cup 2026 - AI Stadium Operations & Fan Companion">
+  <meta property="og:description" content="Intelligent operations co-pilot and companion platform for MetLife Stadium, powered by Gemini 2.5 Flash. Real-time crowd forecasting, tactical dispatches, and multilingual assistance.">
+  <meta property="og:image" content="assets/images/og-stadium.jpg">
+
+  <!-- Twitter -->
+  <meta property="twitter:card" content="summary_large_image">
+  <meta property="twitter:title" content="FIFA World Cup 2026 - AI Stadium Operations & Fan Companion">
+  <meta property="twitter:description" content="Intelligent operations co-pilot and companion platform for MetLife Stadium, powered by Gemini 2.5 Flash. Real-time crowd forecasting, tactical dispatches, and multilingual assistance.">
+  <meta property="twitter:image" content="assets/images/og-stadium.jpg">
+
+  <!-- Favicon (Premium Gradient Soccer Badge) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' x1='0%' y1='0%' x2='100%' y2='100%'><stop offset='0%' stop-color='%2300f2fe'/><stop offset='100%' stop-color='%234f46e5'/></linearGradient></defs><rect width='100' height='100' rx='25' fill='url(%23g)'/><text x='50%' y='65%' dominant-baseline='middle' text-anchor='middle' font-size='55' fill='white'>⚽</text></svg>">
+  
+  <!-- Typography & Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- Top Navigation Bar -->
+  <header class="app-header" role="banner">
+    <div class="header-logo">
+      <div class="logo-badge">FIFA</div>
+      <h1>WORLD CUP 2026 <span class="header-subtitle">/ METLIFE STADIUM OPS</span></h1>
+    </div>
+    
+    <!-- Role Switcher -->
+    <nav class="role-nav" role="navigation" aria-label="Interface Switcher">
+      <button id="btn-ops" class="nav-btn active" aria-selected="true" role="tab" onclick="switchRole('ops')">
+        <i data-lucide="shield-alert" class="icon-sm"></i>
+        <span>Operations Command</span>
+      </button>
+      <button id="btn-fan" class="nav-btn" aria-selected="false" role="tab" onclick="switchRole('fan')">
+        <i data-lucide="users" class="icon-sm"></i>
+        <span>Fan Companion</span>
+      </button>
+    </nav>
+
+    <!-- Clock / System Status -->
+    <div class="system-status">
+      <div class="status-indicator live">Live</div>
+      <div id="sim-clock" class="sim-clock">18:45:00</div>
+      <div class="sim-countdown">KICKOFF IN 45m</div>
+      <button class="btn btn-secondary btn-icon btn-xs btn-settings-gear" id="btn-settings" aria-label="Configure Gemini API" onclick="openSettingsModal()">
+        <i data-lucide="settings" class="icon-xs"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="main-content" role="main">
+    
+    <!-- ================= STADIUM OPERATIONS COMMAND ================= -->
+    <section id="view-ops" class="view-pane active-pane" role="tabpanel" aria-labelledby="btn-ops">
+      <!-- Dashboard Metrics -->
+      <div class="metrics-grid">
+        <div class="metric-card" id="metric-flow">
+          <div class="metric-header">
+            <span class="metric-title">Active Entry Rate</span>
+            <i data-lucide="trending-up" class="metric-icon success"></i>
+          </div>
+          <div class="metric-value" id="val-flow">1,240 <span class="unit">fans/min</span></div>
+          <div class="metric-footer">
+            <span class="trend success"><i data-lucide="arrow-up-right"></i> +4.2%</span>
+            <span class="context">vs historical target</span>
+          </div>
+          <div class="sparkline-container">
+            <canvas id="sparkline-flow" width="240" height="40"></canvas>
+          </div>
+        </div>
+
+        <div class="metric-card" id="metric-incidents">
+          <div class="metric-header">
+            <span class="metric-title">Active Incidents</span>
+            <i data-lucide="alert-triangle" class="metric-icon warning"></i>
+          </div>
+          <div class="metric-value" id="val-incidents">1</div>
+          <div class="metric-footer">
+            <span class="trend warning"><i data-lucide="check"></i> 6 Resolved</span>
+            <span class="context">Avg. resolution 8.2m</span>
+          </div>
+          <div class="sparkline-container">
+            <canvas id="sparkline-incidents" width="240" height="40"></canvas>
+          </div>
+        </div>
+
+        <div class="metric-card" id="metric-concessions">
+          <div class="metric-header">
+            <span class="metric-title">Concourse Congestion</span>
+            <i data-lucide="activity" class="metric-icon info"></i>
+          </div>
+          <div class="metric-value" id="val-concessions">42%</div>
+          <div class="metric-footer">
+            <span class="trend info"><i data-lucide="shield"></i> Optimum</span>
+            <span class="context">Peak forecast at Halftime</span>
+          </div>
+          <div class="sparkline-container">
+            <canvas id="sparkline-concessions" width="240" height="40"></canvas>
+          </div>
+        </div>
+
+        <div class="metric-card" id="metric-satisfaction">
+          <div class="metric-header">
+            <span class="metric-title">Fan Satisfaction</span>
+            <i data-lucide="smile" class="metric-icon brand"></i>
+          </div>
+          <div class="metric-value" id="val-satisfaction">94.8%</div>
+          <div class="metric-footer metric-footer-wrap">
+            <span class="trend brand"><i data-lucide="arrow-up-right"></i> +0.6%</span>
+            <span class="sentiment-breakdown" id="val-sentiment-breakdown">Pos: 86% | Neu: 10% | Neg: 4%</span>
+          </div>
+          <div class="sparkline-container">
+            <canvas id="sparkline-satisfaction" width="240" height="40"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Ops Layout -->
+      <div class="layout-grid">
+        <!-- Left: Interactive Map -->
+        <div class="card map-container">
+          <div class="card-header">
+            <div class="header-left">
+              <i data-lucide="map" class="icon-brand"></i>
+              <h2>MetLife Stadium Real-Time Visualizer</h2>
+            </div>
+            <div class="header-right">
+              <span class="legend-item"><span class="dot green"></span> Normal</span>
+              <span class="legend-item"><span class="dot orange"></span> Crowded</span>
+              <span class="legend-item"><span class="dot red"></span> Critical</span>
+            </div>
+          </div>
+          <div class="stadium-wrapper">
+            <canvas id="stadium-canvas" width="680" height="460"></canvas>
+            <div id="map-overlay" class="map-overlay-message">Loading live crowd telemetry...</div>
+          </div>
+          
+          <!-- GenAI Predictive Congestion Forecaster -->
+          <div class="congestion-forecast-bar">
+            <span class="forecast-title"><i data-lucide="line-chart" class="icon-xs"></i> AI Congestion Forecast (30m)</span>
+            <span id="forecast-gate-a" class="forecast-node">Gate A: <strong>15%</strong></span>
+            <span id="forecast-gate-b" class="forecast-node">Gate B: <strong>10%</strong></span>
+            <span id="forecast-gate-c" class="forecast-node">Gate C: <strong>18%</strong></span>
+            <span id="forecast-gate-d" class="forecast-node">Gate D: <strong>12%</strong></span>
+          </div>
+          
+          <div class="signage-bar">
+            <div class="signage-title">
+              <i data-lucide="tv" class="icon-sm"></i>
+              <span>Smart Digital Signage status</span>
+            </div>
+            <div class="signage-value" id="signage-status">
+              "Welcome to MetLife Stadium. All gates open. Head directly to your color-coded zone."
+            </div>
+            <div class="signage-badge active">Auto-Sync</div>
+          </div>
+        </div>
+
+        <!-- Right: AI Reasoning & Co-Pilot -->
+        <div class="card copilot-container">
+          <div class="card-header border-bottom">
+            <div class="header-left">
+              <span class="sparkle-ai"><i data-lucide="sparkles"></i></span>
+              <h2>Gemini Live Ops Co-Pilot</h2>
+            </div>
+            <span class="pulse-indicator">Monitoring Live telemetry...</span>
+          </div>
+
+          <!-- AI Reasoning / Thinking Stream -->
+          <div class="ai-reasoning-panel">
+            <div class="panel-label">Live AI Reasoning Feed</div>
+            <div class="reasoning-steps" id="ops-reasoning-feed">
+              <div class="step system"><i data-lucide="cpu" class="icon-xs"></i> Initialize Gemini-3.5-Flash stadium monitoring agent...</div>
+              <div class="step success"><i data-lucide="check-circle-2" class="icon-xs"></i> Loaded live telemetry nodes (Gates, Restrooms, Parking)</div>
+              <div class="step info"><i data-lucide="shield-check" class="icon-xs"></i> Operations operating at high efficiency. No critical bottlenecks detected.</div>
+            </div>
+          </div>
+
+          <!-- AI Smart Recommendation Panel -->
+          <div class="copilot-recommendations">
+            <h3>Active Recommendations</h3>
+            <div id="ops-recommendations-list" class="recommendations-list">
+              <div class="empty-recommendations">
+                <i data-lucide="sparkles" class="icon-lg"></i>
+                <p>AI Co-Pilot has no recommendations at this time. Operations are running smoothly.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- GenAI Tactical Dispatch Commands -->
+          <div class="copilot-tactical-tools">
+            <h3>GenAI Tactical Dispatch</h3>
+            <div class="tactical-buttons-grid">
+              <button class="btn btn-secondary btn-xs" onclick="generateTacticalPlan('evacuation')">
+                <i data-lucide="shield-alert" class="icon-xs"></i> Evacuation Route
+              </button>
+              <button class="btn btn-secondary btn-xs" onclick="generateTacticalPlan('announcement')">
+                <i data-lucide="volume-2" class="icon-xs"></i> PA Draft
+              </button>
+              <button class="btn btn-secondary btn-xs" onclick="generateTacticalPlan('staff')">
+                <i data-lucide="users" class="icon-xs"></i> Staff Deployment
+              </button>
+            </div>
+          </div>
+
+          <!-- Active Incidents Log -->
+          <div class="ops-incidents-panel">
+            <div class="incidents-header">
+              <h3>Incident Response Command</h3>
+              <button class="btn btn-secondary btn-xs" onclick="openReportIncidentModal()">
+                <i data-lucide="plus" class="icon-xs"></i> Log Incident
+              </button>
+            </div>
+            <div id="incidents-list" class="incidents-list">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= FIFA FAN COMPANION ================= -->
+    <section id="view-fan" class="view-pane" role="tabpanel" aria-labelledby="btn-fan">
+      <div class="layout-grid-fan">
+        <!-- Left Pane: Matchday Planner & Seat Guide -->
+        <div class="card fan-planner">
+          <div class="card-header border-bottom">
+            <div class="header-left">
+              <i data-lucide="ticket" class="icon-brand"></i>
+              <h2>Smart Matchday Planner</h2>
+            </div>
+          </div>
+
+          <div class="planner-setup" id="planner-setup-form">
+            <p class="section-desc">Enter your ticket details to customize your World Cup experience and get AI-assisted route navigation.</p>
+            <div class="form-group-row">
+              <div class="form-group">
+                <label for="fan-gate">Gate</label>
+                <select id="fan-gate">
+                  <option value="Gate A">Gate A (North)</option>
+                  <option value="Gate B">Gate B (East)</option>
+                  <option value="Gate C">Gate C (South)</option>
+                  <option value="Gate D">Gate D (West)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="fan-section">Section</label>
+                <input type="number" id="fan-section" value="105" min="101" max="250">
+              </div>
+              <div class="form-group">
+                <label for="fan-arrival">Arrival Mode</label>
+                <select id="fan-arrival">
+                  <option value="train">NJ Transit Train</option>
+                  <option value="parking">General Parking (Lot G)</option>
+                  <option value="rideshare">Rideshare / Uber</option>
+                </select>
+              </div>
+            </div>
+            <button class="btn btn-primary btn-full" onclick="generateSmartTimeline()">
+              <i data-lucide="sparkles"></i> Generate AI Matchday Timeline
+            </button>
+          </div>
+
+          <div class="planner-timeline hidden" id="planner-timeline-output">
+            <div class="timeline-header">
+              <h3>Your Matchday Timeline</h3>
+              <button class="btn btn-link btn-xs" onclick="resetPlannerForm()">Change details</button>
+            </div>
+            <div class="timeline-nodes" id="timeline-nodes-list">
+              <!-- Dynamically generated timeline nodes -->
+            </div>
+          </div>
+
+          <!-- Services status near seat -->
+          <div class="services-status-panel">
+            <h3>Live Facility Congestion Near Sec <span id="nearby-sec-label">105</span></h3>
+            <div class="services-grid">
+              <div class="service-item">
+                <div class="service-meta">
+                  <span class="service-name">Restroom Zone 2 (Men's/Women's)</span>
+                  <span class="service-status normal" id="wait-restroom">3-min wait</span>
+                </div>
+                <div class="service-bar-bg">
+                  <div class="service-bar-fill normal" id="bar-restroom"></div>
+                </div>
+              </div>
+              
+              <div class="service-item">
+                <div class="service-meta">
+                  <span class="service-name">Concession: Empire Tacos & Beer</span>
+                  <span class="service-status crowding" id="wait-tacos">12-min wait</span>
+                </div>
+                <div class="service-bar-bg">
+                  <div class="service-bar-fill crowding" id="bar-tacos"></div>
+                </div>
+              </div>
+              
+              <div class="service-item">
+                <div class="service-meta">
+                  <span class="service-name">Concession: Gridiron Grill</span>
+                  <span class="service-status success" id="wait-burger">5-min wait</span>
+                </div>
+                <div class="service-bar-bg">
+                  <div class="service-bar-fill success" id="bar-burger"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Pane: GenAI Assistant Chat -->
+        <div class="card fan-chat">
+          <div class="card-header border-bottom">
+            <div class="header-left">
+              <span class="sparkle-ai"><i data-lucide="bot"></i></span>
+              <div>
+                <h2>Gemini World Cup Assistant</h2>
+                <p class="header-desc">AI Host & Stadium Concierge</p>
+              </div>
+            </div>
+            <div class="chat-header-actions">
+              <select id="chat-lang" onchange="changeChatLanguage()" class="chat-language-select" aria-label="Select Chat Language">
+                <option value="en">English 🇺🇸</option>
+                <option value="es">Español 🇪🇸</option>
+                <option value="pt">Português 🇵🇹</option>
+                <option value="fr">Français 🇫🇷</option>
+              </select>
+              <button class="btn btn-secondary btn-xs" onclick="clearChat()">
+                <i data-lucide="trash-2" class="icon-xs"></i> Clear Chat
+              </button>
+            </div>
+          </div>
+
+          <!-- Chat Window -->
+          <div class="chat-messages" id="chat-messages-container">
+            <div class="chat-bubble bot">
+              <div class="chat-sender"><i data-lucide="bot" class="icon-xs"></i> Gemini</div>
+              <div class="chat-content">
+                Welcome to MetLife Stadium for the FIFA World Cup 2026! ⚽️ I'm your GenAI Matchday Guide. 
+
+                I can help you find your way, check line wait times, pre-order food, or check security policies. What can I do for you today?
+              </div>
+            </div>
+          </div>
+
+          <!-- Live Chat AI Reasoning Display -->
+          <div class="chat-reasoning hidden" id="chat-reasoning-box">
+            <div class="reasoning-header">
+              <span class="reasoning-title"><i data-lucide="cpu" class="pulse"></i> Gemini Reasoning Node</span>
+              <span class="reasoning-status">Analyzing query...</span>
+            </div>
+            <div class="reasoning-body" id="chat-reasoning-text">
+              Checking seat mapping database for Sectors 105-110...
+            </div>
+          </div>
+
+          <!-- Chat Quick Prompts Chips -->
+          <div class="chat-chips">
+            <button class="chip" onclick="sendQuickPrompt('Where is the shortest line for food near Section 105?')">🍔 Find Food Near Section 105</button>
+            <button class="chip" onclick="sendQuickPrompt('How do I walk to Gate B from my parking spot?')">🚶 Route to Gate B</button>
+            <button class="chip" onclick="sendQuickPrompt('What are the stadium policies regarding bags?')">🎒 Bag Policy</button>
+            <button class="chip" onclick="sendQuickPrompt('Are there any first aid centers close by?')">🚑 First Aid</button>
+          </div>
+
+          <!-- Input Area -->
+          <div class="chat-input-bar">
+            <input type="text" id="chat-input" placeholder="Ask Gemini anything about your matchday experience..." aria-label="Message Gemini" onkeydown="handleChatKeydown(event)">
+            <button class="btn-send" onclick="sendChatMessage()" aria-label="Send Message">
+              <i data-lucide="arrow-up"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ================= SCENARIO SIMULATOR SANDBOX DOCK ================= -->
+  <div class="simulator-dock" id="simulator-dock" role="complementary" aria-label="Simulation Sandbox">
+    <div class="dock-header" onclick="toggleDock()">
+      <div class="dock-title">
+        <i data-lucide="sliders" class="icon-brand icon-pulse"></i>
+        <span>Google GenAI Hackathon Scenario Sandbox</span>
+      </div>
+      <div class="dock-actions">
+        <span class="active-scenario-badge" id="current-scenario-label">Scenario: Normal Operations</span>
+        <button id="btn-toggle-dock" class="btn-icon" aria-label="Collapse Dock">
+          <i data-lucide="chevron-down" id="dock-chevron"></i>
+        </button>
+      </div>
+    </div>
+    <div class="dock-body" id="dock-body">
+      <p class="dock-desc">Simulate live stadium conditions and watch the GenAI Operations Co-Pilot and Fan Companion react in real time.</p>
+      
+      <div class="scenario-buttons-grid">
+        <button class="scenario-btn active" id="scen-normal" onclick="triggerScenario('normal')">
+          <div class="scen-icon-wrapper normal"><i data-lucide="circle-dot"></i></div>
+          <div class="scen-info">
+            <span class="scen-title">Normal Flow</span>
+            <span class="scen-desc">Standard entry conditions</span>
+          </div>
+        </button>
+        
+        <button class="scenario-btn" id="scen-rush" onclick="triggerScenario('rush')">
+          <div class="scen-icon-wrapper warning"><i data-lucide="users"></i></div>
+          <div class="scen-info">
+            <span class="scen-title">Gate A Bottleneck</span>
+            <span class="scen-desc">Heavy rush; dynamic reroute</span>
+          </div>
+        </button>
+
+        <button class="scenario-btn" id="scen-rain" onclick="triggerScenario('rain')">
+          <div class="scen-icon-wrapper info"><i data-lucide="cloud-rain"></i></div>
+          <div class="scen-info">
+            <span class="scen-title">Sudden Downpour</span>
+            <span class="scen-desc">Concourse spikes & delays</span>
+          </div>
+        </button>
+
+        <button class="scenario-btn" id="scen-medical" onclick="triggerScenario('medical')">
+          <div class="scen-icon-wrapper danger"><i data-lucide="heart-handshake"></i></div>
+          <div class="scen-info">
+            <span class="scen-title">Medical Alert</span>
+            <span class="scen-desc">Incident dispatch & routing</span>
+          </div>
+        </button>
+      </div>
+      
+      <div class="simulation-speedbar">
+        <div class="speed-info">
+          <span>Simulation Speed: <strong id="sim-speed-val">1x</strong></span>
+        </div>
+        <div class="speed-controls">
+          <button class="speed-btn active" id="btn-speed-1" onclick="setSpeed(1)">1x</button>
+          <button class="speed-btn" id="btn-speed-2" onclick="setSpeed(2)">2x</button>
+          <button class="speed-btn" id="btn-speed-5" onclick="setSpeed(5)">5x</button>
+          <button class="btn btn-secondary btn-xs ml-auto" onclick="resetSimulationData()">
+            <i data-lucide="refresh-cw" class="icon-xs"></i> Reset Simulation
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Incident Reporting Modal -->
+  <div class="modal-backdrop" id="modal-incident">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Report Stadium Incident</h2>
+        <button class="btn-close" onclick="closeReportIncidentModal()"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="inc-type">Incident Type</label>
+          <select id="inc-type">
+            <option value="maintenance">Maintenance (Spill, Damage, Power)</option>
+            <option value="medical">Medical Assistance</option>
+            <option value="security">Security Alert / Crowding Issue</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="inc-loc">Location (e.g. Sector 108, Concourse Gate C)</label>
+          <input type="text" id="inc-loc" placeholder="Section 108 Row D">
+        </div>
+        <div class="form-group">
+          <label for="inc-desc">Description</label>
+          <textarea id="inc-desc" rows="3" placeholder="Provide details..."></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeReportIncidentModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="submitCustomIncident()">Submit & Run GenAI Triage</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop" id="modal-settings">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Gemini API Configuration</h2>
+        <button class="btn-close" onclick="closeSettingsModal()"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body">
+        <p class="section-desc">Paste your Gemini API Key to enable real GenAI responses for the chat assistant and operations advisor. If no key is configured, the application falls back to a simulated reasoning model.</p>
+        <div class="form-group">
+          <label for="settings-key">Gemini API Key</label>
+          <input type="password" id="settings-key" placeholder="AIzaSy...">
+        </div>
+        <div class="form-group-spaced">
+          <label for="settings-model">Gemini Model</label>
+          <select id="settings-model" class="modal-select">
+            <option value="gemini-2.5-flash">gemini-2.5-flash (Recommended)</option>
+            <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+            <option value="gemini-1.5-flash">gemini-1.5-flash</option>
+          </select>
+        </div>
+        <div class="form-group-spaced">
+          <label for="settings-weather">Simulated Weather Environment</label>
+          <select id="settings-weather" class="modal-select">
+            <option value="clear">Clear & Pleasant (72°F, 0% Precip)</option>
+            <option value="rain">Heavy Rain Shower (58°F, 90% Precip)</option>
+            <option value="heatwave">Extreme Heat Warning (95°F, 10% Precip)</option>
+            <option value="windy">High Winds & Thunder (64°F, 65% Precip)</option>
+          </select>
+        </div>
+        <div class="status-indicator-settings" id="api-status-badge">
+          <span class="dot grey"></span> No API Key Configured
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeSettingsModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="saveSettings()">Save & Connect</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tactical Plan Results Modal -->
+  <div class="modal-backdrop" id="modal-tactical">
+    <div class="modal-card modal-card-tactical">
+      <div class="modal-header">
+        <h2 id="tactical-modal-title">AI Tactical Plan</h2>
+        <button class="btn-close" onclick="closeTacticalModal()"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body modal-body-tactical">
+        <div class="tactical-reasoning-panel">
+          <div class="tactical-panel-label">Gemini Tactical Reasoning</div>
+          <div id="tactical-reasoning-text" class="tactical-reasoning-text-container">Generating plan...</div>
+        </div>
+        <div id="tactical-modal-content" class="tactical-content-box">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeTacticalModal()">Close</button>
+        <button class="btn btn-primary" id="btn-tactical-apply" onclick="applyTacticalDirective()">Apply Directive</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Audio Synthesis Indicator & Info Modal -->
+  <div class="sound-disclaimer-toast" id="sound-toast">
+    <div class="toast-body">
+      <i data-lucide="volume-2" class="toast-icon"></i>
+      <div class="toast-text">
+        <strong>Interactive Audio Enabled</strong>
+        <span>This demo uses high-fidelity UI sonification synth cues.</span>
+      </div>
+    </div>
+    <button class="toast-close" onclick="dismissSoundToast()"><i data-lucide="x"></i></button>
+  </div>
+
+  <!-- Script Logic -->
+  <script src="js/app.js"></script>
+</body>
+</html>
